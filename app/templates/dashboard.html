@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+       <title>EC2 Security Dashboard</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            margin-top: 20px;
+        }
+        .card {
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .alarm-status {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .alarm-ok { color: green; }
+        .alarm-alarm { color: red; }
+        .alarm-unknown { color: gray; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center my-4">EC2 Security Dashboard</h1>
+
+        <!-- Alarm Status -->
+        <div class="card">
+            <div class="card-header">
+                <h5>Alarm Status</h5>
+            </div>
+            <div class="card-body">
+                <p class="alarm-status {% if alarm_status == 'OK' %}alarm-ok{% elif alarm_status == 'ALARM' %}alarm-alarm{% else %}alarm-unknown{% endif %}">
+                    Failed SSH Key Attempts Alarm: {{ alarm_status }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Failed SSH Attempts -->
+        <div class="card">
+            <div class="card-header">
+                <h5>Failed SSH Key Attempts (Last Hour)</h5>
+            </div>
+            <div class="card-body">
+                <!-- Remove chart, use list for failed attempts -->
+                {% if failed_logs|length == 0 %}
+                    <p class="text-muted">No failed SSH attempts found.</p>
+                {% else %}
+                    <ul>
+                        {% for log in failed_logs %}
+                            <li>{{ log.timestamp }} - {{ log.message }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Logs -->
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Logs</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Log Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.timestamp }}</td>
+                            <td>{{ log.message }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
